@@ -1,0 +1,33 @@
+- name: Deploy 3-Tier Flask App Container
+  hosts: app_servers
+  become: yes
+  vars:
+    image_name: "{{ docker_user }}/3tier-app:{{ build_number }}"
+  tasks:
+    - name: Update apt cache and install Docker
+      apt:
+        name: docker.io
+        state: present
+        update_cache: yes
+
+    - name: Ensure Docker service is started and enabled
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Pull latest container image
+      command: "docker pull {{ image_name }}"
+
+    - name: Stop and remove existing container if present
+      shell: "docker stop webapp || true && docker rm webapp || true"
+
+    - name: Run updated container
+      command: >
+        docker run -d --name webapp --restart always
+        -p 5000:5000
+        -e DB_HOST="{{ db_host }}"
+        -e DB_USER="{{ db_user }}"
+        -e DB_PASS="{{ db_pass }}"
+        -e DB_NAME="appdb"
+        {{ image_name }}

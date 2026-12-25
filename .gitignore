@@ -1,0 +1,14 @@
+
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.ppk
+__pycache__/
+*.pyc
+.venv/
+venv/
+.vscode/
+terraform.tfstate
+terraform.tfstate.backup
